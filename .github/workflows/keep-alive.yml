@@ -1,0 +1,15 @@
+# OPTIONAL backup pinger. Needs a repository variable named API_URL, e.g. https://kanaka-api.onrender.com
+# (Settings > Secrets and variables > Actions > Variables). GitHub may delay scheduled runs, and on PRIVATE
+# repos every-10-minute runs exceed the free 2,000 minutes/month. Prefer UptimeRobot or cron-job.org.
+name: keep-alive
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.API_URL != '' }}
+    steps:
+      - name: Ping health route
+        run: curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 20 "${{ vars.API_URL }}/api/health"
