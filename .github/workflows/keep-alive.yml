@@ -26,3 +26,4 @@ jobs:
             --retry 3 \
             --retry-delay 20 \
             "${{ vars.API_URL }}/api/health"
+
