@@ -2,28 +2,42 @@
 # (Settings > Secrets and variables > Actions > Variables). GitHub may delay scheduled runs, and on PRIVATE
 # repos every-10-minute runs exceed the free 2,000 minutes/month. Prefer UptimeRobot or cron-job.org.
 
-name: Keep Alive
+
+name: React Vite CI
 
 'on':
   push:
     branches:
       - main
       - master
-
+  pull_request:
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 jobs:
-  ping:
+  build:
     runs-on: ubuntu-latest
 
-    if: ${{ vars.API_URL != '' }}
-
     steps:
-      - name: Ping health route
-        run: |
-          curl --fail --silent --show-error \
-            --max-time 90 \
-            --retry 3 \
-            --retry-delay 20 \
-            "${{ vars.API_URL }}/api/health"
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Lint Project
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Build React Vite Project
+        run: npm run build
+
 
